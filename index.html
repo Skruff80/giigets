@@ -31,6 +31,7 @@ button:focus-visible,label.pill:focus-within,input:focus-visible{outline:2px sol
 .kicker{font-size:13px;font-weight:700;margin:0}
 h1{font-size:clamp(44px,9vw,72px);line-height:1;font-weight:800;margin:6px 0 10px;letter-spacing:-.02em}
 .meta{font-size:14px;color:#e4e4e4;margin:0}
+.for{display:inline-flex;align-items:center;gap:6px;margin:10px 0 0;font-size:14px;font-weight:700;background:rgba(0,0,0,.28);border-radius:14px;padding:4px 12px 4px 10px}
 .lead{font-size:14px;color:#d6c8c4;margin:0 0 14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .actions{display:flex;align-items:center;gap:12px;padding:4px 0 14px;flex-wrap:wrap}
 .bigplay{width:58px;height:58px;border-radius:50%;background:var(--go);color:#000;display:grid;place-items:center;box-shadow:0 8px 20px rgba(0,0,0,.35)}
@@ -132,6 +133,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
         <p class="kicker">Podcast</p>
         <h1>Giiget's?</h1>
         <p class="meta"><b>SRF 3</b> · <span id="count">Episoden werden geladen</span></p>
+        <p class="for"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff6a3d" d="M12 21s-7.5-4.6-9.6-9.1C.9 8.6 3 5 6.6 5c2.1 0 3.6 1.2 4.4 2.6h2C13.8 6.2 15.3 5 17.4 5 21 5 23.1 8.6 21.6 11.9 19.5 16.4 12 21 12 21z"/></svg>Für Melanie</p>
       </div>
     </div>
     <p class="lead" id="showLead"></p>
@@ -161,7 +163,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
     <summary>Diagnose</summary>
     <ul class="d" id="diagList"></ul>
   </details>
-  <p class="note">Episoden und Audio stammen direkt von SRF. Positionen und eigene Dateien bleiben nur auf diesem Gerät. Privates Projekt, kein Angebot von SRF.</p>
+  <p class="note">Diese App ist für Melanie gemacht. Episoden und Audio stammen direkt von SRF. Positionen und eigene Dateien bleiben nur auf diesem Gerät. Privates Projekt, kein Angebot von SRF.</p>
 </main>
 
 <div class="mini" id="mini" hidden>

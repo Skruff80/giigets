@@ -22,7 +22,11 @@ Ein privater, schlanker Podcast Player für die SRF 3 Sendung «Giiget's?» als 
 * Wiedergabeposition pro Episode merken und weiterhören
 * Gehörte Episoden markieren, Filter «Ungehört»
 * Miniplayer und Vollbild Player, Steuerung auf dem Sperrbildschirm
-* Eigene, heruntergeladene Audiodateien als Rückfalloption
+* Schlaftimer: Stopp nach 15, 30, 45 oder 60 Minuten oder am Ende der Folge
+* Weiterspielen: Nach einer Folge startet automatisch die nächste ungehörte
+* Offline speichern: Safari lädt die Folge herunter, die App ordnet die Datei automatisch der richtigen Episode zu
+* Folge teilen: Link, der genau diese Episode in der App öffnet
+* Eigene, heruntergeladene Audiodateien hinzufügen. Dateien von SRF werden automatisch der passenden Folge zugeordnet
 * Startet dank Service Worker auch ohne Netz (Abspielen von SRF braucht Internet)
 
 ## Installation auf dem iPhone

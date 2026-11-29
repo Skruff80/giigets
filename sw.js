@@ -1,6 +1,6 @@
 // Service Worker: hält die App selbst offline verfügbar.
 // Episodenliste und Audio kommen immer direkt von SRF.
-const CACHE = 'giigets-v2';
+const CACHE = 'giigets-v3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

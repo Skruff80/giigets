@@ -116,6 +116,20 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
 .play:active{transform:scale(.96)}
 .speed{min-width:52px;height:36px;border-radius:18px;font-weight:800;font-size:14px}
 .speed.alt{background:rgba(255,255,255,.15)}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:20px}
+.tool{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 10px;border-radius:22px;background:rgba(255,255,255,.12);font-size:14px;font-weight:700;white-space:nowrap}
+.tool[hidden]{display:none}
+.tool svg{flex:none}
+.tool.on{background:#fff;color:#000}
+.tool.warn{background:var(--coral);color:#fff}
+.pop{background:rgba(0,0,0,.4);border-radius:12px;padding:10px;margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.pop[hidden]{display:none}
+.pop button{min-height:40px;padding:0 14px;border-radius:20px;background:rgba(255,255,255,.14);font-weight:600;font-size:14px}
+.pop p{width:100%;margin:0 0 6px;font-size:14px;color:#eadbd7}
+.pop .pill{border-color:#fff;margin:0}
+.tag.off{background:rgba(37,211,102,.18);color:var(--go)}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#fff;color:#000;font-weight:700;font-size:14px;padding:10px 16px;border-radius:20px;z-index:20;box-shadow:0 6px 20px rgba(0,0,0,.4);max-width:90vw;text-align:center}
+.toast[hidden]{display:none}
 @media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr)}.hero .cover{width:62%;max-width:240px;margin:0 auto 6px}.chips{margin-left:0}}
 </style>
 </head>
@@ -156,7 +170,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
 
   <details>
     <summary>Eigene Dateien abspielen</summary>
-    <p>Falls SRF einmal nicht erreichbar ist, kannst du heruntergeladene Episoden auch direkt aus der App «Dateien» hinzufügen.</p>
+    <p>Hier kannst du heruntergeladene Episoden aus der App «Dateien» hinzufügen. Dateien von SRF erkennt die App automatisch und speichert sie bei der passenden Folge für unterwegs. Mehrere auf einmal gehen auch.</p>
     <label class="pill"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg>Datei hinzufügen<input type="file" id="file" accept="audio/*,.mp3,.m4a,.aac" multiple></label>
   </details>
   <details>
@@ -192,9 +206,26 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
       <button class="skip" id="fwd" aria-label="30 Sekunden vor"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19.5 12a7.5 7.5 0 1 1-2.8-5.8"/><path d="M20 3v4.5h-4.5"/></svg><small>30</small></button>
       <button class="ic rp" id="sheard" aria-label="Als gehört markieren"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg></button>
     </div>
+    <div class="tools">
+      <button class="tool" id="tSleep"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg><span id="sleepLab">Schlaftimer</span></button>
+      <button class="tool" id="tNext"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 6h10M4 12h10M4 18h6"/><path d="M17 14l4 3-4 3z" fill="currentColor"/></svg>Weiterspielen</button>
+      <button class="tool" id="tOff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span id="offLab">Offline speichern</span></button>
+      <button class="tool" id="tShare"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 12v7h14v-7"/></svg>Teilen</button>
+    </div>
+    <div class="pop" id="sleepPop" hidden>
+      <p>Wiedergabe stoppen nach</p>
+      <button data-m="15">15 Min.</button><button data-m="30">30 Min.</button><button data-m="45">45 Min.</button><button data-m="60">60 Min.</button><button data-m="end">Ende der Folge</button><button data-m="0">Aus</button>
+    </div>
+    <div class="pop" id="offPop" hidden>
+      <p><b>1.</b> Safari lädt die Folge jetzt herunter. Bestätige den Download, falls nachgefragt.<br><b>2.</b> Danach hier die Datei aus «Downloads» auswählen:</p>
+      <label class="pill">Datei zuordnen<input type="file" id="offFile" accept="audio/*,.mp3"></label>
+      <button id="offCancel">Abbrechen</button>
+    </div>
     <p class="desc" id="desc"></p>
   </div>
 </div>
+<div class="toast" id="toast" role="status" hidden></div>
+<a id="dlA" href="#" target="_blank" rel="noopener" hidden></a>
 <audio id="au" preload="metadata" playsinline></audio>
 
 <script>
@@ -214,7 +245,8 @@ const fdate=ms=>new Date(ms).toLocaleDateString('de-CH',{day:'numeric',month:'sh
 const mins=s=>Math.max(1,Math.round(s/60))+' Min.';
 const clean=t=>String(t||'').replace(/^Giiget[’'`]?s\??\s*:?\s*Die SRF 3\s*-?\s*Alltagsphilosophie\s*[-–:]\s*/i,'').trim()||String(t||'');
 
-let S={pos:{},heard:{},speed:1,last:null};
+let S={pos:{},heard:{},speed:1,last:null,autoNext:true};
+let dl={},sleepAt=0,sleepEnd=false,offPending=null,offArmed=false,toastT=0;
 let C={eps:[],next:null,show:null,t:0};
 let lsOk=true,idbOk=false,apiOk=null,lastErr='keiner',filter='all',query='';
 let srf=[],files=[],cur=null,blobUrl=null,dragging=false,lastSave=0,armed=null,loading=false;
@@ -269,12 +301,27 @@ let dbp=null;
 const db=()=>dbp||(dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('giigets',1);r.onupgradeneeded=()=>r.result.createObjectStore('eps',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
 const store=async(mode,fn)=>{const d=await db();return new Promise((res,rej)=>{const t=d.transaction('eps',mode);const q=fn(t.objectStore('eps'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})};
 const probe=f=>new Promise(res=>{const a=new Audio(),u=URL.createObjectURL(f);let done=false;const fin=d=>{if(done)return;done=true;URL.revokeObjectURL(u);res(isFinite(d)?d:0)};a.preload='metadata';a.onloadedmetadata=()=>fin(a.duration);a.onerror=()=>fin(0);setTimeout(()=>fin(0),6000);a.src=u});
-async function addFiles(list){
-  let n=0;
-  for(const f of list){const id='file:'+f.name+'|'+f.size;if(files.some(e=>e.id===id))continue;n++;
+function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,3500)}
+function matchEp(name){
+  const h=name.match(/[0-9a-f]{32}/),a=name.match(/AUDI\d{8}_NR_\d{4}/);
+  return srf.find(e=>e.audio&&((h&&e.audio.includes(h[0]))||(a&&e.audio.includes(a[0]))));
+}
+async function saveDl(ep,f){
+  dl[ep.id]=f;
+  if(idbOk)try{await store('readwrite',s=>s.put({id:'dl:'+ep.id,epId:ep.id,blob:f}))}catch(e){lastErr='Offline speichern: '+(e.name||e)}
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  if(cur&&cur.id===ep.id&&au.paused)setCur(ep);
+}
+async function addFiles(list,target){
+  let n=0,m=0;
+  for(const f of list){
+    const t=target||matchEp(f.name);
+    if(t){await saveDl(t,f);m++;continue}
+    const id='file:'+f.name+'|'+f.size;if(files.some(e=>e.id===id))continue;n++;
     const ep={id,src:'file',title:f.name.replace(/\.[^.]+$/,'').replace(/_+/g,' '),lead:'',date:f.lastModified||Date.now(),duration:await probe(f),img:'',blob:f};
     files.push(ep);if(idbOk)try{await store('readwrite',s=>s.put(ep))}catch(e){lastErr='Datei speichern: '+(e.name||e)}}
-  status(n?n+' Datei'+(n>1?'en':'')+' hinzugefügt.':'Schon vorhanden.');render();diag();
+  const msg=[m?m+' Folge'+(m>1?'n':'')+' offline gespeichert':'',n?n+' eigene Datei'+(n>1?'en':'')+' hinzugefügt':''].filter(Boolean).join(', ')||'Schon vorhanden';
+  status(msg+'.');toast(msg);render();ui();diag();
 }
 
 /* ---------- Anzeige ---------- */
@@ -297,7 +344,7 @@ function render(){
     return `<li class="ep${h?' heard':''}${c?' cur':''}" data-id="${esc(e.id)}">
       <img class="thumb art" loading="lazy" alt="" src="${esc(e.img?img(e.img,240):'icon-192.png')}">
       <button class="main" data-a="play"><span class="t">${esc(e.title)}</span>${e.lead?`<span class="l">${esc(e.lead)}</span>`:''}
-      <span class="m">${e.src==='file'?'<span class="tag">Datei</span>':''}${esc(fdate(e.date))}${state?' · '+state:''}</span></button>
+      <span class="m">${e.src==='file'?'<span class="tag">Datei</span>':''}${dl[e.id]?'<span class="tag off">Offline</span>':''}${esc(fdate(e.date))}${state?' · '+state:''}</span></button>
       <span class="acts">
         <button class="ic${h?' on':''}" data-a="heard" aria-label="${h?'Als ungehört markieren':'Als gehört markieren'}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg></button>
         ${e.src==='file'?`<button class="ic${armed===e.id?' warn':''}" data-a="del" aria-label="Entfernen">${armed===e.id?'Entfernen?':'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>'}</button>`:''}
@@ -310,7 +357,9 @@ function render(){
 function setCur(ep){
   cur=ep;S.last=ep.id;save();
   if(blobUrl){URL.revokeObjectURL(blobUrl);blobUrl=null}
-  if(ep.blob){blobUrl=URL.createObjectURL(ep.blob);au.src=blobUrl}else if(ep.audio)au.src=ep.audio;else au.removeAttribute('src');
+  const b=dl[ep.id]||ep.blob;
+  if(b){blobUrl=URL.createObjectURL(b);au.src=blobUrl}else if(ep.audio)au.src=ep.audio;else au.removeAttribute('src');
+  offArmed=false;$('offPop').hidden=true;$('sleepPop').hidden=true;
   au.defaultPlaybackRate=au.playbackRate=S.speed;
   const pic=ep.img?img(ep.img,960):(C.show&&C.show.img?img(C.show.img,480):'icon-512.png');
   $('simg').src=pic;$('mimg').src=ep.img?img(ep.img,240):'icon-192.png';
@@ -321,7 +370,7 @@ function setCur(ep){
   ui();render();
 }
 async function playEp(ep){
-  if(!ep.audio&&!ep.blob){status('Lade Audio …');await resolveAudio(ep);if(!ep.audio){status('Diese Folge ist nicht abspielbar.',true);return}cur=null}
+  if(!ep.audio&&!ep.blob&&!dl[ep.id]){status('Lade Audio …');await resolveAudio(ep);if(!ep.audio){status('Diese Folge ist nicht abspielbar.',true);return}cur=null}
   if(!cur||cur.id!==ep.id)setCur(ep);
   if(S.heard[ep.id]&&(S.pos[ep.id]||0)===0){delete S.heard[ep.id];save()}
   au.play().catch(e=>{lastErr='Wiedergabe: '+(e.name||e);if(e.name==='NotAllowedError')status('Bitte nochmals auf Play tippen.',true);diag()});
@@ -329,8 +378,20 @@ async function playEp(ep){
 const toggle=()=>{if(!cur){const l=all();const n=l.find(e=>!S.heard[e.id])||l[0];if(n)playEp(n);return}au.paused?playEp(cur):au.pause()};
 au.addEventListener('loadedmetadata',()=>{if(!cur)return;const d=au.duration;if(isFinite(d)&&d)cur.duration=d;const p=S.pos[cur.id]||0;if(p>0&&p<d-5)au.currentTime=p;au.playbackRate=S.speed;ui()});
 au.addEventListener('play',()=>{au.playbackRate=S.speed;ui();render()});
-au.addEventListener('pause',()=>{keep(true);ui();render()});
-au.addEventListener('ended',()=>{if(cur){S.heard[cur.id]=true;S.pos[cur.id]=0;save()}ui();render()});
+au.addEventListener('pause',()=>{keep(true);au.volume=1;ui();render()});
+au.addEventListener('ended',()=>{
+  if(cur){S.heard[cur.id]=true;S.pos[cur.id]=0;save()}
+  if(sleepEnd){sleepEnd=false;toast('Schlaftimer: Gute Nacht');ui();render();return}
+  if(S.autoNext&&cur){const l=all(),i=l.findIndex(e=>e.id===cur.id);const n=l.slice(i+1).find(e=>!S.heard[e.id])||l.find(e=>!S.heard[e.id]&&e.id!==cur.id);
+    if(n){toast('Als Nächstes: '+n.title);playEp(n);return}}
+  ui();render()});
+function checkSleep(){
+  if(!sleepAt)return;const left=(sleepAt-Date.now())/1000;
+  if(left<=0){sleepAt=0;au.pause();au.volume=1;toast('Schlaftimer: Gute Nacht')}
+  else if(left<20&&!au.paused){try{au.volume=Math.max(0.05,left/20)}catch(e){}}
+  ui();
+}
+setInterval(checkSleep,1000);
 au.addEventListener('error',()=>{if(!au.getAttribute('src'))return;lastErr='Audio Fehler (Code '+(au.error&&au.error.code)+')';status('Audio konnte nicht geladen werden.',true);diag()});
 au.addEventListener('timeupdate',()=>{keep(false);ui()});
 function keep(force){if(!cur)return;const t=au.currentTime,d=au.duration||cur.duration;if(force||Math.abs(t-lastSave)>=5){lastSave=t;S.pos[cur.id]=t;if(d&&t/d>0.95)S.heard[cur.id]=true;save()}}
@@ -342,6 +403,12 @@ function ui(){
   ['picon','micon','hicon'].forEach(i=>$(i).setAttribute('href',ic));['play','mplay','hplay'].forEach(i=>$(i).setAttribute('aria-label',lab));
   const sp=$('speed');sp.textContent=String(S.speed).replace('.',',')+'×';sp.classList.toggle('alt',S.speed!==1);
   $('sheard').style.color=cur&&S.heard[cur.id]?'var(--go)':'';
+  $('sleepLab').textContent=sleepAt?'Stopp in '+fmt((sleepAt-Date.now())/1000):sleepEnd?'Stopp am Ende':'Schlaftimer';
+  $('tSleep').classList.toggle('on',!!(sleepAt||sleepEnd));
+  $('tNext').classList.toggle('on',!!S.autoNext);$('tNext').setAttribute('aria-pressed',!!S.autoNext);
+  const off=cur&&dl[cur.id];$('offLab').textContent=offArmed?'Entfernen?':off?'Offline gespeichert':'Offline speichern';
+  $('tOff').classList.toggle('on',!!off&&!offArmed);$('tOff').classList.toggle('warn',offArmed);
+  $('tOff').hidden=$('tShare').hidden=!!(cur&&cur.src==='file');
 }
 const skip=s=>{if(!cur)return;au.currentTime=Math.max(0,Math.min((au.duration||1e9)-1,au.currentTime+s));keep(true);ui()};
 
@@ -356,6 +423,46 @@ const openSheet=()=>{$('sheet').hidden=false;document.body.style.overflow='hidde
 const closeSheet=()=>{$('sheet').hidden=true;document.body.style.overflow=''};
 $('open').addEventListener('click',openSheet);$('close').addEventListener('click',closeSheet);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)closeSheet()});
+/* Schlaftimer */
+$('tSleep').addEventListener('click',()=>{$('sleepPop').hidden=!$('sleepPop').hidden;$('offPop').hidden=true});
+$('sleepPop').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b)return;const m=b.dataset.m;
+  sleepEnd=m==='end';sleepAt=(!sleepEnd&&+m>0)?Date.now()+m*60000:0;au.volume=1;$('sleepPop').hidden=true;
+  toast(sleepEnd?'Stoppt am Ende der Folge':sleepAt?'Stoppt in '+m+' Minuten':'Schlaftimer aus');ui()});
+/* Automatisch weiter */
+$('tNext').addEventListener('click',()=>{S.autoNext=!S.autoNext;save();toast(S.autoNext?'Nächste ungehörte Folge startet automatisch':'Automatisch weiter aus');ui()});
+/* Offline speichern */
+$('tOff').addEventListener('click',async()=>{
+  if(!cur||cur.src!=='srf')return;$('sleepPop').hidden=true;
+  if(dl[cur.id]){
+    if(!offArmed){offArmed=true;ui();setTimeout(()=>{offArmed=false;ui()},3000);return}
+    offArmed=false;delete dl[cur.id];if(idbOk)try{await store('readwrite',s=>s.delete('dl:'+cur.id))}catch(e){}
+    toast('Offline Kopie entfernt');if(au.paused)setCur(cur);render();ui();return}
+  if(!cur.audio)await resolveAudio(cur);
+  if(!cur.audio){toast('Für diese Folge gibt es keinen Download.');return}
+  offPending=cur.id;$('dlA').href=cur.audio;$('dlA').click();$('offPop').hidden=false});
+$('offCancel').addEventListener('click',()=>{offPending=null;$('offPop').hidden=true});
+$('offFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  const ep=matchEp(f.name)||byId(offPending);offPending=null;$('offPop').hidden=true;if(ep)await addFiles([f],ep)});
+/* Teilen */
+$('tShare').addEventListener('click',async()=>{
+  if(!cur||cur.src!=='srf')return;
+  const url=location.origin+location.pathname+'#ep-'+cur.id.split(':').pop();
+  const data={title:"Giiget's? · "+cur.title,text:"Hör dir diese Giiget's? Folge an: «"+cur.title+"»",url};
+  if(navigator.share){try{await navigator.share(data)}catch(e){}return}
+  try{await navigator.clipboard.writeText(url);toast('Link kopiert')}catch(e){toast(url)}});
+/* Geteilte Folge öffnen */
+async function openFromHash(){
+  const m=location.hash.match(/^#ep-([0-9a-f-]{36})$/i);if(!m)return;
+  const urn='urn:srf:audio:'+m[1].toLowerCase();let ep=srf.find(e=>e.id===urn);
+  if(!ep){try{const d=await getJson(API+'/mediaComposition/byUrn/'+urn+'.json');
+    const c=(d.chapterList||[]).find(c=>c.urn===urn)||(d.chapterList||[])[0];if(!c)throw 0;
+    const rs=(c.resourceList||[]).filter(r=>/^https/i.test(r.url)&&(r.mimeType||'').startsWith('audio'));
+    merge([{id:urn,src:'srf',title:clean(c.title),lead:c.lead||'',date:Date.parse(c.date)||0,duration:(c.duration||0)/1000,img:c.imageUrl||'',audio:(rs.find(r=>r.quality==='HD')||rs[0]||{}).url||null}]);
+    ep=srf.find(e=>e.id===urn);saveCache();render()}catch(e){toast('Die geteilte Folge wurde nicht gefunden.');return}}
+  try{history.replaceState(null,'',location.pathname)}catch(e){}
+  setCur(ep);openSheet();toast('Geteilte Folge: tippe auf Play');
+}
+window.addEventListener('hashchange',openFromHash);
 $('refresh').addEventListener('click',loadFirst);$('more').addEventListener('click',loadMore);
 $('q').addEventListener('input',e=>{query=e.target.value.trim();render()});
 $('file').addEventListener('change',e=>{if(e.target.files.length)addFiles([...e.target.files]);e.target.value=''});
@@ -398,9 +505,10 @@ async function diag(){
 (async()=>{
   head();render();ui();
   const last=byId(S.last);if(last&&!last.blob)setCur(last);
-  try{await db();files=(await store('readonly',s=>s.getAll())||[]).filter(e=>e.blob);idbOk=true}catch(e){idbOk=false}
-  if(!cur){const l=byId(S.last);if(l)setCur(l)}
-  render();diag();loadFirst();
+  try{await db();const rows=(await store('readonly',s=>s.getAll()))||[];
+    files=rows.filter(e=>e.blob&&!e.epId);rows.filter(e=>e.blob&&e.epId).forEach(e=>dl[e.epId]=e.blob);idbOk=true}catch(e){idbOk=false}
+  if(!cur){const l=byId(S.last);if(l)setCur(l)}else if(dl[cur.id]&&au.paused)setCur(cur);
+  render();diag();await loadFirst();openFromHash();
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(e=>{lastErr='Service Worker: '+e.message});
 })();
 }

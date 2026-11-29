@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101010">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Giiget's?">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>Giiget's? Player</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#101010;--el:#1b1b1b;--el2:#262626;--ink:#fff;--muted:#a9a9a9;--line:#2a2a2a;--go:#25d366;--coral:#ff6a3d}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,sans-serif;overflow-x:clip;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+button,label.pill{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,label.pill:focus-within,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(4vw,16px)}
+.art{background:linear-gradient(135deg,#ff7a45,#c2305a);object-fit:cover;display:block}
+
+/* Kopf */
+.head{background:linear-gradient(180deg,#a8402a 0%,#5a2418 45%,var(--bg) 100%);padding-top:calc(env(safe-area-inset-top) + 28px)}
+.hero{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:end;padding-bottom:18px}
+.cover{width:100%;aspect-ratio:1;border-radius:8px;box-shadow:0 12px 40px rgba(0,0,0,.55)}
+.kicker{font-size:13px;font-weight:700;margin:0}
+h1{font-size:clamp(44px,9vw,72px);line-height:1;font-weight:800;margin:6px 0 10px;letter-spacing:-.02em}
+.meta{font-size:14px;color:#e4e4e4;margin:0}
+.lead{font-size:14px;color:#d6c8c4;margin:0 0 14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.actions{display:flex;align-items:center;gap:12px;padding:4px 0 14px;flex-wrap:wrap}
+.bigplay{width:58px;height:58px;border-radius:50%;background:var(--go);color:#000;display:grid;place-items:center;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.bigplay:active{transform:scale(.96)}
+.chips{display:flex;gap:8px;margin-left:auto}
+.chip{min-height:36px;padding:0 14px;border-radius:18px;background:var(--el2);font-size:14px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--go);color:#000}
+.search{width:100%;height:44px;border-radius:8px;border:0;background:var(--el2);color:#fff;font:16px Figtree,system-ui,sans-serif;padding:0 14px}
+.search::placeholder{color:#8a8a8a}
+.status{font-size:14px;color:var(--muted);min-height:22px;margin:10px 0 4px}
+.status.warn{color:var(--coral)}
+
+/* Liste */
+ul{list-style:none;margin:0;padding:0}
+.ep{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 8px;margin:0 -8px;border-radius:8px}
+.ep:hover{background:var(--el)}
+.ep .thumb{width:56px;height:56px;border-radius:4px}
+.ep .main{text-align:left;padding:0;min-height:44px}
+.ep .t{font-weight:700;font-size:16px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ep .l{font-size:13px;color:var(--muted);line-height:1.4;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ep.cur .t{color:var(--go)}
+.ep.heard:not(.cur) .t{color:var(--muted)}
+.ep .m{font-size:13px;color:#d0d0d0;display:block;margin-top:3px;font-variant-numeric:tabular-nums}
+.ep .m .dot{color:var(--go)}
+.tag{font-size:11px;font-weight:700;background:var(--el2);color:var(--muted);border-radius:3px;padding:1px 5px;margin-right:4px}
+.prog{grid-column:2/-1;height:3px;border-radius:2px;background:#3a3a3a;overflow:hidden}
+.prog i{display:block;height:100%;background:#fff}
+.acts{display:flex;gap:2px;align-items:center}
+.ic{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;color:var(--muted)}
+.ic:hover{color:#fff}
+.ic.on{color:var(--go)}
+.ic.rp{color:#fff}
+.ic.warn{width:auto;padding:0 12px;background:var(--coral);color:#fff;font-size:13px;font-weight:700}
+.empty{background:var(--el);border-radius:12px;padding:22px;color:var(--muted)}
+.empty b{color:#fff;display:block;margin-bottom:4px}
+.more{display:block;margin:18px auto 0;min-height:44px;padding:0 22px;border-radius:22px;border:1px solid #7a7a7a;font-weight:700;font-size:14px}
+.pill{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:20px;border:1px solid #7a7a7a;font-size:14px;font-weight:700;position:relative;margin:6px 0}
+.pill input{position:absolute;opacity:0;width:1px;height:1px}
+details{border-top:1px solid var(--line);padding:14px 0}
+details:first-of-type{margin-top:26px}
+summary{font-weight:700;cursor:pointer;min-height:32px}
+details p,details ol,ul.d{color:var(--muted);margin:10px 0}
+details ol,ul.d{padding-left:20px}
+ul.d li{list-style:disc;margin:4px 0}
+.ok{color:var(--go)}.no{color:var(--coral)}
+.note{font-size:13px;color:#777;margin:14px 0 0;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+
+/* Miniplayer */
+.mini{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));max-width:844px;margin:0 auto;background:#5a2a1f;border-radius:8px;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 8px 10px;box-shadow:0 8px 30px rgba(0,0,0,.6);overflow:hidden;z-index:5}
+.mini[hidden]{display:none}
+.mini .thumb{width:44px;height:44px;border-radius:4px}
+.mini .open{text-align:left;padding:0;min-height:44px}
+.mini .t{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.mini .s{font-size:12px;color:#e0c9c3;display:block}
+.mini .line{position:absolute;left:8px;right:8px;bottom:3px;height:2px;background:rgba(255,255,255,.25);border-radius:1px}
+.mini .line i{display:block;height:100%;background:#fff;width:0}
+
+/* Vollbild Player */
+.sheet{position:fixed;inset:0;z-index:10;background:linear-gradient(180deg,#a8402a 0%,#3a1810 55%,#121212 100%);padding:calc(env(safe-area-inset-top) + 10px) max(6vw,20px) calc(env(safe-area-inset-bottom) + 24px);overflow-y:auto}
+.sheet[hidden]{display:none}
+@media(prefers-reduced-motion:no-preference){.sheet:not([hidden]){animation:up .28s ease-out}}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet .top{display:flex;align-items:center;justify-content:space-between;max-width:520px;margin:0 auto}
+.sheet .top p{margin:0;font-size:13px;font-weight:700}
+.sheet .inner{max-width:520px;margin:0 auto;padding-top:14px}
+.sheet .cover{max-width:min(420px,60vh);margin:0 auto 26px}
+.sheet h2{font-size:22px;line-height:1.25;font-weight:800;margin:0}
+.sheet .s{color:#d9c3bd;font-size:15px;margin:4px 0 18px}
+.sheet .desc{color:#e6d8d4;font-size:15px;margin:26px 0 0;background:rgba(0,0,0,.25);border-radius:10px;padding:16px}
+.sheet .desc:empty{display:none}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:24px;background:transparent;margin:0;--p:0%}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,#fff var(--p),rgba(255,255,255,.3) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;margin-top:-5px}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:rgba(255,255,255,.3)}
+input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:#fff}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#fff}
+.times{display:flex;justify-content:space-between;font-size:12px;color:#d9c3bd;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctrls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;justify-items:center;margin-top:14px}
+.skip{width:52px;height:52px;display:grid;place-items:center;position:relative}
+.skip small{position:absolute;font-size:10px;font-weight:800;top:20px}
+.play{width:72px;height:72px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center}
+.play:active{transform:scale(.96)}
+.speed{min-width:52px;height:36px;border-radius:18px;font-weight:800;font-size:14px}
+.speed.alt{background:rgba(255,255,255,.15)}
+@media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr)}.hero .cover{width:62%;max-width:240px;margin:0 auto 6px}.chips{margin-left:0}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></symbol>
+</defs></svg>
+
+<header class="head">
+  <div class="wrap">
+    <div class="hero">
+      <img class="cover art" id="showCover" src="icon-512.png" alt="">
+      <div>
+        <p class="kicker">Podcast</p>
+        <h1>Giiget's?</h1>
+        <p class="meta"><b>SRF 3</b> · <span id="count">Episoden werden geladen</span></p>
+      </div>
+    </div>
+    <p class="lead" id="showLead"></p>
+    <div class="actions">
+      <button class="bigplay" id="hplay" aria-label="Abspielen"><svg width="26" height="26"><use id="hicon" href="#i-play"/></svg></button>
+      <button class="ic rp" id="refresh" aria-label="Aktualisieren"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></button>
+      <div class="chips" role="group" aria-label="Filter">
+        <button class="chip" id="fAll" aria-pressed="true">Alle</button>
+        <button class="chip" id="fNew" aria-pressed="false">Ungehört</button>
+      </div>
+    </div>
+    <input class="search" id="q" type="search" placeholder="Episoden durchsuchen" aria-label="Episoden durchsuchen" autocomplete="off">
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="status" id="status" aria-live="polite"></p>
+  <ul id="list"></ul>
+  <button class="more" id="more" hidden>Ältere Folgen laden</button>
+
+  <details>
+    <summary>Eigene Dateien abspielen</summary>
+    <p>Falls SRF einmal nicht erreichbar ist, kannst du heruntergeladene Episoden auch direkt aus der App «Dateien» hinzufügen.</p>
+    <label class="pill"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg>Datei hinzufügen<input type="file" id="file" accept="audio/*,.mp3,.m4a,.aac" multiple></label>
+  </details>
+  <details>
+    <summary>Diagnose</summary>
+    <ul class="d" id="diagList"></ul>
+  </details>
+  <p class="note">Episoden und Audio stammen direkt von SRF. Positionen und eigene Dateien bleiben nur auf diesem Gerät. Privates Projekt, kein Angebot von SRF.</p>
+</main>
+
+<div class="mini" id="mini" hidden>
+  <img class="thumb art" id="mimg" alt="">
+  <button class="open" id="open" aria-label="Player öffnen"><span class="t" id="mt"></span><span class="s">Giiget's? · SRF 3</span></button>
+  <button class="ic rp" id="mplay" aria-label="Abspielen"><svg width="28" height="28"><use id="micon" href="#i-play"/></svg></button>
+  <span class="line"><i id="mline"></i></span>
+</div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Player" hidden>
+  <div class="top">
+    <button class="ic rp" id="close" aria-label="Player schliessen"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button>
+    <p>Giiget's?</p>
+    <span style="width:44px"></span>
+  </div>
+  <div class="inner">
+    <img class="cover art" id="simg" alt="">
+    <h2 id="now"></h2>
+    <p class="s" id="sub"></p>
+    <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position">
+    <div class="times"><span id="tcur">0:00</span><span id="tleft">0:00</span></div>
+    <div class="ctrls">
+      <button class="speed" id="speed" aria-label="Geschwindigkeit">1×</button>
+      <button class="skip" id="back" aria-label="15 Sekunden zurück"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4.5 12a7.5 7.5 0 1 0 2.8-5.8"/><path d="M4 3v4.5h4.5"/></svg><small>15</small></button>
+      <button class="play" id="play" aria-label="Abspielen"><svg width="34" height="34"><use id="picon" href="#i-play"/></svg></button>
+      <button class="skip" id="fwd" aria-label="30 Sekunden vor"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19.5 12a7.5 7.5 0 1 1-2.8-5.8"/><path d="M20 3v4.5h-4.5"/></svg><small>30</small></button>
+      <button class="ic rp" id="sheard" aria-label="Als gehört markieren"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg></button>
+    </div>
+    <p class="desc" id="desc"></p>
+  </div>
+</div>
+<audio id="au" preload="metadata" playsinline></audio>
+
+<script>
+{
+/* ---------- Grundlagen ---------- */
+const SHOW_ID='6924bf90-8d39-439d-90ca-da709193e4e9';
+const API='https://il.srgssr.ch/integrationlayer/2.0';
+const SHOW_URN='urn:srf:show:radio:'+SHOW_ID;
+const FIRST_PAGE=API+'/mediaList/latest/byShowUrn/'+SHOW_URN+'.json?pageSize=30';
+const SPEEDS=[0.8,1,1.2,1.5,1.75,2];
+const $=id=>document.getElementById(id);
+const au=$('au');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const img=(u,w)=>u?API.replace('/integrationlayer/2.0','')+'/images/?imageUrl='+encodeURIComponent(u)+'&format=jpg&width='+w:'icon-512.png';
+const fmt=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+x:m+':'+x};
+const fdate=ms=>new Date(ms).toLocaleDateString('de-CH',{day:'numeric',month:'short',year:'numeric'});
+const mins=s=>Math.max(1,Math.round(s/60))+' Min.';
+const clean=t=>String(t||'').replace(/^Giiget[’'`]?s\??\s*:?\s*Die SRF 3\s*-?\s*Alltagsphilosophie\s*[-–:]\s*/i,'').trim()||String(t||'');
+
+let S={pos:{},heard:{},speed:1,last:null};
+let C={eps:[],next:null,show:null,t:0};
+let lsOk=true,idbOk=false,apiOk=null,lastErr='keiner',filter='all',query='';
+let srf=[],files=[],cur=null,blobUrl=null,dragging=false,lastSave=0,armed=null,loading=false;
+const ls=(k,d)=>{try{const r=localStorage.getItem(k);return r?Object.assign(d,JSON.parse(r)):d}catch(e){lsOk=false;return d}};
+S=ls('giigets',S);C=ls('giigets-cache',C);srf=C.eps||[];
+const save=()=>{try{localStorage.setItem('giigets',JSON.stringify(S))}catch(e){lsOk=false}};
+const saveCache=()=>{try{localStorage.setItem('giigets-cache',JSON.stringify({eps:srf,next:C.next,show:C.show,t:C.t}))}catch(e){}};
+const all=()=>[...srf,...files].sort((a,b)=>b.date-a.date);
+const byId=id=>all().find(e=>e.id===id);
+
+/* ---------- SRF Schnittstelle ---------- */
+const toEp=m=>({id:m.urn,src:'srf',title:clean(m.title),lead:m.lead||'',date:Date.parse(m.date)||0,duration:(m.duration||0)/1000,img:m.imageUrl||'',audio:m.podcastHdUrl||m.podcastSdUrl||null});
+async function getJson(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+function merge(list){const map=new Map(srf.map(e=>[e.id,e]));for(const e of list){const o=map.get(e.id);map.set(e.id,o?Object.assign(o,e,{audio:e.audio||o.audio}):e)}srf=[...map.values()]}
+async function loadFirst(){
+  if(loading)return;loading=true;status('Aktualisiere …');
+  try{
+    const [d,show]=await Promise.all([getJson(FIRST_PAGE),C.show?Promise.resolve(C.show):getJson(API+'/srf/show/radio/'+SHOW_ID+'.json').catch(()=>null)]);
+    const before=new Set(srf.map(e=>e.id));const fresh=d.mediaList.map(toEp);
+    merge(fresh);if(!C.next||srf.length<=fresh.length)C.next=d.next||null;
+    if(show)C.show={n:show.numberOfEpisodes,lead:show.lead,img:show.podcastImageUrl||show.imageUrl};
+    C.t=Date.now();apiOk=true;saveCache();
+    const neu=fresh.filter(e=>!before.has(e.id)).length;
+    status(before.size&&neu?neu+' neue Folge'+(neu>1?'n':''):'');
+  }catch(e){apiOk=false;lastErr='SRF nicht erreichbar: '+e.message;status(srf.length?'Offline, zeige gespeicherte Liste.':'SRF ist gerade nicht erreichbar. Prüfe die Internetverbindung.',true)}
+  loading=false;head();render();diag();resolveMissing();
+}
+async function loadMore(){
+  if(!C.next||loading)return;loading=true;$('more').textContent='Lade …';
+  try{const d=await getJson(C.next);merge(d.mediaList.map(toEp));C.next=d.next||null;saveCache()}
+  catch(e){lastErr='Nachladen: '+e.message}
+  loading=false;$('more').textContent='Ältere Folgen laden';render();diag();resolveMissing();
+}
+async function resolveAudio(ep){
+  if(ep.audio||ep.src!=='srf')return ep.audio;
+  try{const d=await getJson(API+'/mediaComposition/byUrn/'+ep.id+'.json');
+    const rs=(d.chapterList||[]).flatMap(c=>c.resourceList||[]).filter(r=>/^https/i.test(r.url)&&(r.mimeType||'').startsWith('audio'));
+    const r=rs.find(r=>r.quality==='HD')||rs[0];if(r){ep.audio=r.url;saveCache()}}catch(e){}
+  return ep.audio;
+}
+let resolving=false;
+async function resolveMissing(){
+  if(resolving)return;resolving=true;
+  const todo=srf.filter(e=>!e.audio);
+  for(let i=0;i<todo.length;i+=3)await Promise.all(todo.slice(i,i+3).map(resolveAudio));
+  resolving=false;
+}
+function status(t,warn){$('status').textContent=t;$('status').classList.toggle('warn',!!warn);if(t&&!warn)setTimeout(()=>{if($('status').textContent===t)$('status').textContent=''},4000)}
+
+/* ---------- Eigene Dateien (IndexedDB) ---------- */
+let dbp=null;
+const db=()=>dbp||(dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('giigets',1);r.onupgradeneeded=()=>r.result.createObjectStore('eps',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
+const store=async(mode,fn)=>{const d=await db();return new Promise((res,rej)=>{const t=d.transaction('eps',mode);const q=fn(t.objectStore('eps'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})};
+const probe=f=>new Promise(res=>{const a=new Audio(),u=URL.createObjectURL(f);let done=false;const fin=d=>{if(done)return;done=true;URL.revokeObjectURL(u);res(isFinite(d)?d:0)};a.preload='metadata';a.onloadedmetadata=()=>fin(a.duration);a.onerror=()=>fin(0);setTimeout(()=>fin(0),6000);a.src=u});
+async function addFiles(list){
+  let n=0;
+  for(const f of list){const id='file:'+f.name+'|'+f.size;if(files.some(e=>e.id===id))continue;n++;
+    const ep={id,src:'file',title:f.name.replace(/\.[^.]+$/,'').replace(/_+/g,' '),lead:'',date:f.lastModified||Date.now(),duration:await probe(f),img:'',blob:f};
+    files.push(ep);if(idbOk)try{await store('readwrite',s=>s.put(ep))}catch(e){lastErr='Datei speichern: '+(e.name||e)}}
+  status(n?n+' Datei'+(n>1?'en':'')+' hinzugefügt.':'Schon vorhanden.');render();diag();
+}
+
+/* ---------- Anzeige ---------- */
+function head(){
+  const n=C.show&&C.show.n;$('count').textContent=(n||srf.length)+' Episoden';
+  if(C.show){$('showLead').textContent=C.show.lead||'';if(C.show.img)$('showCover').src=img(C.show.img,480)}
+}
+function render(){
+  const q=query.toLowerCase();
+  let shown=all();
+  if(filter==='new')shown=shown.filter(e=>!S.heard[e.id]);
+  if(q)shown=shown.filter(e=>(e.title+' '+e.lead).toLowerCase().includes(q));
+  $('more').hidden=!C.next||!!q;
+  if(!all().length){$('list').innerHTML=loading?'':'<li class="empty"><b>Noch keine Episoden</b>Tippe oben auf Aktualisieren.</li>';return}
+  if(!shown.length){$('list').innerHTML=q?'<li class="empty"><b>Nichts gefunden</b>Lade ältere Folgen, um weiter zu suchen.</li>':'<li class="empty"><b>Alles gehört</b>Zeit für eine neue Folge.</li>';return}
+  const playing=!au.paused;
+  $('list').innerHTML=shown.map(e=>{
+    const p=S.pos[e.id]||0,h=!!S.heard[e.id],d=e.duration||0,c=cur&&cur.id===e.id,pct=h?100:d?Math.min(100,p/d*100):0;
+    const state=h?'<span class="dot">✓</span> Gehört':p>5&&d?esc(fmt(d-p))+' übrig':d?mins(d):'';
+    return `<li class="ep${h?' heard':''}${c?' cur':''}" data-id="${esc(e.id)}">
+      <img class="thumb art" loading="lazy" alt="" src="${esc(e.img?img(e.img,240):'icon-192.png')}">
+      <button class="main" data-a="play"><span class="t">${esc(e.title)}</span>${e.lead?`<span class="l">${esc(e.lead)}</span>`:''}
+      <span class="m">${e.src==='file'?'<span class="tag">Datei</span>':''}${esc(fdate(e.date))}${state?' · '+state:''}</span></button>
+      <span class="acts">
+        <button class="ic${h?' on':''}" data-a="heard" aria-label="${h?'Als ungehört markieren':'Als gehört markieren'}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg></button>
+        ${e.src==='file'?`<button class="ic${armed===e.id?' warn':''}" data-a="del" aria-label="Entfernen">${armed===e.id?'Entfernen?':'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>'}</button>`:''}
+        <button class="ic rp" data-a="toggle" aria-label="${c&&playing?'Pause':'Abspielen'}"><svg width="30" height="30"><use href="#i-${c&&playing?'pause':'play'}"/></svg></button>
+      </span>
+      ${pct>0?`<span class="prog"><i style="width:${pct.toFixed(1)}%"></i></span>`:''}</li>`}).join('');
+}
+
+/* ---------- Player ---------- */
+function setCur(ep){
+  cur=ep;S.last=ep.id;save();
+  if(blobUrl){URL.revokeObjectURL(blobUrl);blobUrl=null}
+  if(ep.blob){blobUrl=URL.createObjectURL(ep.blob);au.src=blobUrl}else if(ep.audio)au.src=ep.audio;else au.removeAttribute('src');
+  au.defaultPlaybackRate=au.playbackRate=S.speed;
+  const pic=ep.img?img(ep.img,960):(C.show&&C.show.img?img(C.show.img,480):'icon-512.png');
+  $('simg').src=pic;$('mimg').src=ep.img?img(ep.img,240):'icon-192.png';
+  $('now').textContent=ep.title;$('mt').textContent=ep.title;$('desc').textContent=ep.lead||'';
+  $('sub').textContent=fdate(ep.date)+(ep.duration?' · '+mins(ep.duration):'');
+  $('mini').hidden=false;
+  if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:ep.title,artist:"Giiget's?",album:'SRF 3',artwork:[{src:pic,sizes:"960x960",type:'image/jpeg'}]})}catch(e){}}
+  ui();render();
+}
+async function playEp(ep){
+  if(!ep.audio&&!ep.blob){status('Lade Audio …');await resolveAudio(ep);if(!ep.audio){status('Diese Folge ist nicht abspielbar.',true);return}cur=null}
+  if(!cur||cur.id!==ep.id)setCur(ep);
+  if(S.heard[ep.id]&&(S.pos[ep.id]||0)===0){delete S.heard[ep.id];save()}
+  au.play().catch(e=>{lastErr='Wiedergabe: '+(e.name||e);if(e.name==='NotAllowedError')status('Bitte nochmals auf Play tippen.',true);diag()});
+}
+const toggle=()=>{if(!cur){const l=all();const n=l.find(e=>!S.heard[e.id])||l[0];if(n)playEp(n);return}au.paused?playEp(cur):au.pause()};
+au.addEventListener('loadedmetadata',()=>{if(!cur)return;const d=au.duration;if(isFinite(d)&&d)cur.duration=d;const p=S.pos[cur.id]||0;if(p>0&&p<d-5)au.currentTime=p;au.playbackRate=S.speed;ui()});
+au.addEventListener('play',()=>{au.playbackRate=S.speed;ui();render()});
+au.addEventListener('pause',()=>{keep(true);ui();render()});
+au.addEventListener('ended',()=>{if(cur){S.heard[cur.id]=true;S.pos[cur.id]=0;save()}ui();render()});
+au.addEventListener('error',()=>{if(!au.getAttribute('src'))return;lastErr='Audio Fehler (Code '+(au.error&&au.error.code)+')';status('Audio konnte nicht geladen werden.',true);diag()});
+au.addEventListener('timeupdate',()=>{keep(false);ui()});
+function keep(force){if(!cur)return;const t=au.currentTime,d=au.duration||cur.duration;if(force||Math.abs(t-lastSave)>=5){lastSave=t;S.pos[cur.id]=t;if(d&&t/d>0.95)S.heard[cur.id]=true;save()}}
+function ui(){
+  const d=au.duration||(cur&&cur.duration)||0,t=au.currentTime||(cur&&S.pos[cur.id])||0,pct=d?Math.min(100,t/d*100):0;
+  if(!dragging){$('seek').value=Math.round(pct*10);$('seek').style.setProperty('--p',pct+'%')}
+  $('tcur').textContent=fmt(t);$('tleft').textContent='−'+fmt(d-t);$('mline').style.width=pct+'%';
+  const pl=!au.paused,ic=pl?'#i-pause':'#i-play',lab=pl?'Pause':'Abspielen';
+  ['picon','micon','hicon'].forEach(i=>$(i).setAttribute('href',ic));['play','mplay','hplay'].forEach(i=>$(i).setAttribute('aria-label',lab));
+  const sp=$('speed');sp.textContent=String(S.speed).replace('.',',')+'×';sp.classList.toggle('alt',S.speed!==1);
+  $('sheard').style.color=cur&&S.heard[cur.id]?'var(--go)':'';
+}
+const skip=s=>{if(!cur)return;au.currentTime=Math.max(0,Math.min((au.duration||1e9)-1,au.currentTime+s));keep(true);ui()};
+
+/* ---------- Bedienung ---------- */
+['play','mplay','hplay'].forEach(i=>$(i).addEventListener('click',toggle));
+$('back').addEventListener('click',()=>skip(-15));$('fwd').addEventListener('click',()=>skip(30));
+$('speed').addEventListener('click',()=>{const i=SPEEDS.indexOf(S.speed);S.speed=SPEEDS[(i+1)%SPEEDS.length];au.playbackRate=S.speed;save();ui()});
+$('sheard').addEventListener('click',()=>{if(!cur)return;if(S.heard[cur.id])delete S.heard[cur.id];else S.heard[cur.id]=true;save();ui();render()});
+$('seek').addEventListener('input',()=>{dragging=true;const v=$('seek').value/10;$('seek').style.setProperty('--p',v+'%');$('tcur').textContent=fmt(v/100*(au.duration||0))});
+$('seek').addEventListener('change',()=>{const d=au.duration||0;if(d)au.currentTime=$('seek').value/1000*d;dragging=false;keep(true);ui()});
+const openSheet=()=>{$('sheet').hidden=false;document.body.style.overflow='hidden';$('close').focus()};
+const closeSheet=()=>{$('sheet').hidden=true;document.body.style.overflow=''};
+$('open').addEventListener('click',openSheet);$('close').addEventListener('click',closeSheet);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)closeSheet()});
+$('refresh').addEventListener('click',loadFirst);$('more').addEventListener('click',loadMore);
+$('q').addEventListener('input',e=>{query=e.target.value.trim();render()});
+$('file').addEventListener('change',e=>{if(e.target.files.length)addFiles([...e.target.files]);e.target.value=''});
+const setF=f=>{filter=f;$('fAll').setAttribute('aria-pressed',f==='all');$('fNew').setAttribute('aria-pressed',f==='new');render()};
+$('fAll').addEventListener('click',()=>setF('all'));$('fNew').addEventListener('click',()=>setF('new'));
+$('list').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;const ep=byId(b.closest('li.ep').dataset.id);if(!ep)return;const a=b.dataset.a;
+  if(a==='play'){openSheet();playEp(ep)}
+  else if(a==='toggle'){cur&&cur.id===ep.id&&!au.paused?au.pause():playEp(ep)}
+  else if(a==='heard'){if(S.heard[ep.id])delete S.heard[ep.id];else{S.heard[ep.id]=true;S.pos[ep.id]=0}save();ui();render()}
+  else if(a==='del'){
+    if(armed!==ep.id){armed=ep.id;render();setTimeout(()=>{if(armed===ep.id){armed=null;render()}},3000);return}
+    armed=null;if(cur&&cur.id===ep.id){au.pause();au.removeAttribute('src');cur=null;$('mini').hidden=true;closeSheet()}
+    files=files.filter(x=>x.id!==ep.id);delete S.pos[ep.id];delete S.heard[ep.id];save();
+    if(idbOk)try{await store('readwrite',s=>s.delete(ep.id))}catch(x){}
+    render();diag()}
+});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-(C.t||0)>30*60*1000)loadFirst()});
+
+/* Sperrbildschirm */
+if('mediaSession' in navigator){const ms=navigator.mediaSession;const h=(k,f)=>{try{ms.setActionHandler(k,f)}catch(e){}};
+  h('play',()=>cur&&playEp(cur));h('pause',()=>au.pause());h('seekbackward',()=>skip(-15));h('seekforward',()=>skip(30));
+  h('seekto',d=>{if(d.seekTime!=null){au.currentTime=d.seekTime;keep(true)}})}
+
+/* Diagnose */
+async function diag(){
+  const row=(ok,t)=>`<li><span class="${ok?'ok':'no'}">${ok?'✓':'✗'}</span> ${esc(t)}</li>`;
+  const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  $('diagList').innerHTML=[
+    row(apiOk!==false,apiOk===false?'SRF Schnittstelle nicht erreichbar':'SRF Schnittstelle erreichbar'+(C.t?' (zuletzt '+new Date(C.t).toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'})+')':'')),
+    row(true,srf.length+' SRF Folgen geladen, '+files.length+' eigene Dateien'),
+    row(standalone,standalone?'Als App vom Home Bildschirm gestartet':'Läuft im Browser, noch nicht als App installiert'),
+    row('serviceWorker' in navigator,'serviceWorker' in navigator?'Offline Start möglich':'Kein Offline Start'),
+    row(lsOk,lsOk?'Positionen werden gespeichert':'Positionen können nicht gespeichert werden'),
+    row('mediaSession' in navigator,'mediaSession' in navigator?'Steuerung auf dem Sperrbildschirm':'Keine Steuerung auf dem Sperrbildschirm'),
+    row(lastErr==='keiner','Letzter Fehler: '+lastErr)].join('');
+}
+
+/* Start */
+(async()=>{
+  head();render();ui();
+  const last=byId(S.last);if(last&&!last.blob)setCur(last);
+  try{await db();files=(await store('readonly',s=>s.getAll())||[]).filter(e=>e.blob);idbOk=true}catch(e){idbOk=false}
+  if(!cur){const l=byId(S.last);if(l)setCur(l)}
+  render();diag();loadFirst();
+  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(e=>{lastErr='Service Worker: '+e.message});
+})();
+}
+</script>
+</body>
+</html>
